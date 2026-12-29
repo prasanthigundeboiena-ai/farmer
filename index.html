@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Water</title>
+<style>
+  :root { --bg:#eef8fa; --card:#fff; --ink:#0d3440; --water:#0b7f99; --line:#c5e3ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme:dark; --bg:#08222b; --card:#0f323d; --ink:#e4f6fa; --water:#4cc3dc; --line:#1f4c59; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Trebuchet MS", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header, section, footer { max-width:640px; margin:0 auto; padding:20px 16px; }
+  header h1 { font-size:2.4rem; margin:0; color:var(--water); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:16px; }
+  h2 { margin-top:0; font-size:1.3rem; }
+  label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:10px 0; }
+  input[type=number] { width:90px; padding:6px; font:inherit; }
+  .result { font-size:1.3rem; font-weight:bold; color:var(--water); }
+  .check { justify-content:flex-start; }
+  progress { width:100%; height:18px; accent-color:var(--water); }
+  footer { text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Save water, don’t waste it</h1>
+  <p>Check how much water you use and build better daily habits.</p>
+</header>
+
+<section>
+  <h2>Daily water use calculator</h2>
+  <label>Shower minutes <input type="number" id="shower" min="0" value="10"></label>
+  <label>Toilet flushes <input type="number" id="flush" min="0" value="5"></label>
+  <label>Minutes of open tap <input type="number" id="tap" min="0" value="5"></label>
+  <label>Washing machine loads <input type="number" id="wash" min="0" value="0"></label>
+  <p class="result" id="usage" aria-live="polite"></p>
+  <p id="advice"></p>
+  <small>Rough estimates: shower 9 L/min, flush 6 L, tap 6 L/min, washing load 50 L.</small>
+</section>
+
+<section>
+  <h2>Today’s water-saving habits</h2>
+  <div id="habits"></div>
+  <progress id="bar" value="0" max="5" aria-label="Habits completed"></progress>
+  <p id="score" aria-live="polite"></p>
+</section>
+
+<section>
+  <h2>Leaking tap checker</h2>
+  <label>Drops per minute <input type="number" id="drops" min="0" value="30"></label>
+  <p class="result" id="leak" aria-live="polite"></p>
+  <small>Assumes about 20 drops = 1 mL.</small>
+</section>
+
+<section>
+  <h2>Water-saving tips</h2>
+  <ul>
+    <li>Turn off the tap while brushing, shaving or soaping your hands.</li>
+    <li>Use a bucket and mug, or keep showers under five minutes.</li>
+    <li>Fix dripping taps and leaking toilet tanks quickly.</li>
+    <li>Reuse rice and vegetable washing water for plants.</li>
+    <li>Run the washing machine only with full loads.</li>
+    <li>Water plants in the early morning or evening.</li>
+    <li>Collect rainwater for gardening and cleaning.</li>
+  </ul>
+</section>
+
+<footer>Every drop counts. 💧</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const num = id => Math.max(0, Number($(id).value) || 0);
+
+  function calculateUsage() {
+    const total = num("shower") * 9 + num("flush") * 6 + num("tap") * 6 + num("wash") * 50;
+    $("usage").textContent = `You use about ${total} litres a day.`;
+    $("advice").textContent =
+      total > 150 ? "That is high. Try a shorter shower and close the tap while brushing." :
+      total > 90  ? "Not bad. A few small changes can save more." :
+                    "Great job! You are using water carefully.";
+  }
+
+  const habits = [
+    "Turned off the tap while brushing",
+    "Took a shower under 5 minutes, or used a bucket",
+    "Reused vegetable-washing water for plants",
+    "Washed only full loads of clothes",
+    "Checked taps and pipes for leaks"
+  ];
+
+  habits.forEach(text => {
+    const label = document.createElement("label");
+    label.className = "check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.addEventListener("change", updateScore);
+    label.append(box, text);
+    $("habits").append(label);
+  });
+
+  function updateScore() {
+    const done = document.querySelectorAll("#habits input:checked").length;
+    $("bar").value = done;
+    $("score").textContent = done === habits.length
+      ? "All habits done. You are a water saver!"
+      : `${done} of ${habits.length} habits done.`;
+  }
+
+  function calculateLeak() {
+    // drops/min × minutes per day ÷ 20 drops per mL ÷ 1000 mL
+    const litres = num("drops") * 1440 / 20 / 1000;
+    $("leak").textContent = `Wasted: ${litres.toFixed(1)} L a day, ${Math.round(litres * 365)} L a year.`;
+  }
+
+  ["shower", "flush", "tap", "wash"].forEach(id => $(id).addEventListener("input", calculateUsage));
+  $("drops").addEventListener("input", calculateLeak);
+
+  calculateUsage();
+  updateScore();
+  calculateLeak();
+</script>
+</body>
+</html>
